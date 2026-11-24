@@ -3,11 +3,13 @@ import { getUser, incrementStatAndUser, updateUser } from "@helpers";
 import { type CommandHandler, isBeforeYesterdayMidnight, isToday } from "@woife5/shared";
 import {
     type ChatInputCommandInteraction,
+    type Client,
     type User as DiscordUser,
     EmbedBuilder,
     MessageFlags,
     SlashCommandBuilder,
 } from "discord.js";
+import { applyStreakFreeze, hasRunToday } from "../plugins/streak-freeze";
 
 const currentlyHandling = new Set<string>();
 
@@ -42,7 +44,7 @@ export const tarot: CommandHandler = {
             await sleep(500);
         }
 
-        const streak = await updateUserAndGetStreak(interaction.user, result);
+        const streak = await updateUserAndGetStreak(interaction.client, interaction.user, result);
         setFields(embed, result, streak);
 
         await interaction.editReply({ embeds: [embed] });
@@ -80,7 +82,11 @@ async function isTarotAllowed(user: DiscordUser): Promise<string | null> {
     return null;
 }
 
-async function updateUserAndGetStreak(user: DiscordUser, tarotId: number): Promise<number> {
+async function updateUserAndGetStreak(client: Client, user: DiscordUser, tarotId: number): Promise<number> {
+    if (!hasRunToday()) {
+        await applyStreakFreeze(client, user.id);
+    }
+
     const u = await getUser(user.id);
 
     let tarotStreak = 1;
@@ -89,7 +95,7 @@ async function updateUserAndGetStreak(user: DiscordUser, tarotId: number): Promi
     if (!u) {
         angryCoins = Math.ceil(tarotId / 2);
     } else {
-        if (!isBeforeYesterdayMidnight(u?.lastTarot)) {
+        if (!isBeforeYesterdayMidnight(u.lastTarot)) {
             tarotStreak = u.tarotStreak + 1;
         }
         angryCoins = u.angryCoins + Math.ceil(tarotId / 2);
