@@ -1,6 +1,6 @@
 {
     "name": "@woife5/frens-bot",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "description": "Frens Bot",
     "type": "module",
     "license": "GPL-3.0",
@@ -17,14 +17,13 @@
     },
     "devDependencies": {
         "@biomejs/biome": "catalog:",
-        "@types/node-cron": "^3.0.11",
         "typescript": "catalog:",
         "esbuild": "catalog:"
     },
     "dependencies": {
         "@woife5/shared": "workspace:*",
         "discord.js": "catalog:",
-        "mongodb": "^7.7.0",
-        "node-cron": "^4.6.0"
+        "mongodb": "^7.10.1",
+        "node-cron": "^4.6.2"
     }
 }
